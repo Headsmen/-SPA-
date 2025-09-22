@@ -1,13 +1,22 @@
+// StoreRedux/recordsSlice.ts
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-// Объявляем интерфейс без экспорта
-interface RecordType {
+// Экспортируем оба типа
+export interface RecordType {
   id: string;
   name: string;
   date: string;
   description: string;
   createdAt: string;
   updatedAt?: string;
+}
+
+// Добавляем тип для формы данных
+export interface RecordFormData {
+  name: string;
+  date: string;
+  description: string;
+  createdAt: string
 }
 
 interface RecordsState {
@@ -22,7 +31,7 @@ const recordsSlice = createSlice({
   name: 'records',
   initialState,
   reducers: {
-    addRecord: (state, action: PayloadAction<Omit<RecordType, 'id' | 'createdAt'>>) => {
+    addRecord: (state, action: PayloadAction<RecordFormData>) => { // Меняем на RecordFormData
       const newRecord: RecordType = {
         ...action.payload,
         id: Date.now().toString(),
@@ -49,8 +58,4 @@ const recordsSlice = createSlice({
 
 export const { addRecord, updateRecord, deleteRecord } = recordsSlice.actions;
 export const selectAllRecords = (state: { records: RecordsState }) => state.records.items;
-
-// Экспортируем тип отдельно
-export type { RecordType };
-
 export default recordsSlice.reducer;

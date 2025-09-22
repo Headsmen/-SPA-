@@ -1,9 +1,10 @@
+// RecordFormModal.tsx
 import { useForm } from 'react-hook-form';
 import { ModalComponent } from '../Modal/ModalComponent';
 import { ReusableForm, type FormField } from '../Form/FormModal';
 import dayjs from 'dayjs';
-import { type RecordType } from '../StoreRedux/recordsSlice';
-import { useEffect } from 'react'; // Добавляем импорт useEffect
+import { type RecordType, type RecordFormData } from '../StoreRedux/recordsSlice'; // Импортируем RecordFormData отсюда
+import { useEffect } from 'react';
 
 interface RecordFormModalProps {
   open: boolean;
@@ -13,13 +14,10 @@ interface RecordFormModalProps {
   record?: RecordType | null;
 }
 
-export interface RecordFormData {
-  name: string;
-  date: string;
-  description: string; 
-}
+// Удаляем локальное определение RecordFormData, используем импортированное
 
 const formFields: FormField[] = [
+  // ... существующие поля без изменений
   {
     name: 'name',
     label: 'Название',
@@ -98,7 +96,7 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
   return (
     <ModalComponent
       open={open}
-      onClose={handleClose} // Используем обертку для onClose
+      onClose={handleClose}
       title={record ? 'Редактировать запись' : 'Добавить новую запись'}
       onSubmit={handleSubmit(handleFormSubmit)}
       loading={loading}

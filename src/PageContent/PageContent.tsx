@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { useRecords } from '../hooks/useRecords'; // Импортируем наш хук
-import { type RecordType } from '../StoreRedux/recordsSlice';
+import { useRecords } from '../hooks/useRecords';
+import { type RecordType, type RecordFormData } from '../StoreRedux/recordsSlice';
 import { ButtonAdd } from '../Button/ButtonAdd';
 import { RecordListView } from '../RecordList/RecordListView';
-import { RecordFormModal, type RecordFormData } from '../RecordList/RecordFormModal';
+import { RecordFormModal } from '../RecordList/RecordFormModal';
 import { RecordViewModal } from '../RecordList/RecordViewModal';
 import { Box } from '@mui/material';
 
 export const PageContent: React.FC = () => {
-  // Используем хук для работы с записями в localStorage
   const { records, loading, addRecord, updateRecord, deleteRecord } = useRecords();
   
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -27,13 +26,11 @@ export const PageContent: React.FC = () => {
 
   const handleFormSubmit = (data: RecordFormData) => {
     if (editingRecord) {
-      // Обновляем существующую запись
       updateRecord({ 
         ...editingRecord,
         ...data 
       });
     } else {
-      // Создаем новую запись
       addRecord(data);
     }
     handleCloseForm();

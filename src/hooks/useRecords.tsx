@@ -1,5 +1,6 @@
+// hooks/useRecords.ts
 import { useState, useEffect } from 'react';
-import { type RecordType } from '../StoreRedux/recordsSlice';
+import { type RecordType, type RecordFormData } from '../StoreRedux/recordsSlice'; // Импортируем RecordFormData
 import { recordService } from '../services/recordService';
 
 export const useRecords = () => {
@@ -21,7 +22,8 @@ export const useRecords = () => {
     }
   };
 
-  const addRecord = (recordData: Omit<RecordType, 'id'>) => {
+  // Меняем тип на RecordFormData
+  const addRecord = (recordData: RecordFormData) => {
     const newRecord = recordService.addRecord(recordData);
     setRecords(prev => [...prev, newRecord]);
     return newRecord;
