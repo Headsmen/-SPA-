@@ -1,0 +1,90 @@
+import { useForm } from 'react-hook-form';
+import { ModalComponent } from '../Modal/ModalComponent';
+import { ReusableForm, type FormField } from '../Form/FormModal';
+import dayjs from 'dayjs';
+import { type RecordType } from '../StoreRedux/recordsSlice';
+
+interface RecordFormModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (data: RecordFormData) => void;
+  loading?: boolean;
+  record?: RecordType | null;
+}
+
+export interface RecordFormData {
+  name: string;
+  date: string;
+  description: string; 
+}
+
+const formFields: FormField[] = [
+  {
+    name: 'name',
+    label: 'Название',
+    type: 'text',
+    required: true,
+    validation: {
+      minLength: { value: 2, message: 'Минимальная длина 2 символа' }
+    }
+  },
+  {
+    name: 'date',
+    label: 'Дата',
+    type: 'date',
+    required: true,
+    validation: {
+      validate: (value: string | null) => value ? true : 'Дата обязательна'
+    }
+  },
+  {
+    name: 'description',
+    label: 'Описание',
+    type: 'textarea',
+    rows: 4,
+    validation: {
+      maxLength: { value: 500, message: 'Максимальная длина 500 символов' }
+    }
+  }
+];
+
+export const RecordFormModal: React.FC<RecordFormModalProps> = ({
+  open,
+  onClose,
+  onSubmit,
+  loading = false,
+  record,
+}) => {
+  const { control, handleSubmit, reset } = useForm<RecordFormData>({
+    defaultValues: {
+      name: record?.name || '',
+      date: record?.date || dayjs().toISOString(),
+      description: record?.description || ''
+    }
+  });
+
+  const handleFormSubmit = (data: RecordFormData) => {
+    onSubmit({
+      ...data,
+      date: data.date ? dayjs(data.date).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')
+    });
+  };
+
+  return (
+    <ModalComponent
+      open={open}
+      onClose={onClose}
+      title={record ? 'Редактировать запись' : 'Добавить новую запись'}
+      onSubmit={handleSubmit(handleFormSubmit)}
+      loading={loading}
+      submitText={record ? 'Обновить' : 'Добавить'}
+      cancelText="Отменить"
+    >
+      <ReusableForm
+        control={control}
+        errors={{}}
+        fields={formFields}
+      />
+    </ModalComponent>
+  );
+};

@@ -1,8 +1,7 @@
-import { createSlice, nanoid } from '@reduxjs/toolkit';
-import { type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-
-export interface Record {
+// Объявляем интерфейс без экспорта
+interface RecordType {
   id: string;
   name: string;
   date: string;
@@ -12,61 +11,46 @@ export interface Record {
 }
 
 interface RecordsState {
-  items: Record[];
-  status: 'idle' | 'loading' | 'succeeded' | 'failed';
-  error: string | null;
+  items: RecordType[];
 }
 
 const initialState: RecordsState = {
   items: [],
-  status: 'idle',
-  error: null,
 };
 
 const recordsSlice = createSlice({
   name: 'records',
   initialState,
   reducers: {
-    addRecord: {
-      reducer: (state, action: PayloadAction<Record>) => {
-        state.items.push(action.payload);
-      },
-      prepare: (data: Omit<Record, 'id' | 'createdAt'>) => {
-        return {
-          payload: {
-            id: nanoid(),
-            createdAt: new Date().toISOString(),
-            ...data,
-          },
-        };
-      },
+    addRecord: (state, action: PayloadAction<Omit<RecordType, 'id' | 'createdAt'>>) => {
+      const newRecord: RecordType = {
+        ...action.payload,
+        id: Date.now().toString(),
+        createdAt: new Date().toISOString(),
+      };
+      state.items.push(newRecord);
     },
-    updateRecord: (state, action: PayloadAction<{id: string} & Partial<Record>>) => {
-      const { id, ...updatedData } = action.payload;
-      const existingRecord = state.items.find(item => item.id === id);
-      if (existingRecord) {
-        Object.assign(existingRecord, {
-          ...updatedData,
-          updatedAt: new Date().toISOString(),
-        });
-      }
-    },
-    deleteRecord: (state, action: PayloadAction<string>) => {
-      const index = state.items.findIndex(item => item.id === action.payload);
+    
+    updateRecord: (state, action: PayloadAction<RecordType>) => {
+      const index = state.items.findIndex(item => item.id === action.payload.id);
       if (index !== -1) {
-        state.items.splice(index, 1);
+        state.items[index] = {
+          ...action.payload,
+          updatedAt: new Date().toISOString(),
+        };
       }
     },
-    clearAllRecords: (state) => {
-      state.items = [];
+    
+    deleteRecord: (state, action: PayloadAction<string>) => {
+      state.items = state.items.filter(item => item.id !== action.payload);
     },
   },
 });
 
-export const { addRecord, updateRecord, deleteRecord, clearAllRecords } = recordsSlice.actions;
-
+export const { addRecord, updateRecord, deleteRecord } = recordsSlice.actions;
 export const selectAllRecords = (state: { records: RecordsState }) => state.records.items;
-export const selectRecordById = (state: { records: RecordsState }, recordId: string) => 
-  state.records.items.find(item => item.id === recordId);
+
+// Экспортируем тип отдельно
+export type { RecordType };
 
 export default recordsSlice.reducer;
