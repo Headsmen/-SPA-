@@ -3,6 +3,7 @@ import { ModalComponent } from '../Modal/ModalComponent';
 import { ReusableForm, type FormField } from '../Form/FormModal';
 import dayjs from 'dayjs';
 import { type RecordType } from '../StoreRedux/recordsSlice';
+import { useEffect } from 'react'; // Добавляем импорт useEffect
 
 interface RecordFormModalProps {
   open: boolean;
@@ -55,25 +56,49 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
   loading = false,
   record,
 }) => {
-  const { control, handleSubmit, reset } = useForm<RecordFormData>({
-    defaultValues: {
-      name: record?.name || '',
-      date: record?.date || dayjs().toISOString(),
-      description: record?.description || ''
+  const { control, handleSubmit, reset } = useForm<RecordFormData>();
+
+  // Сброс формы при изменении режима (создание/редактирование) или открытии/закрытии
+  useEffect(() => {
+    if (open) {
+      reset({
+        name: record?.name || '',
+        date: record?.date || dayjs().format('YYYY-MM-DD'),
+        description: record?.description || ''
+      });
     }
-  });
+  }, [open, record, reset]);
 
   const handleFormSubmit = (data: RecordFormData) => {
     onSubmit({
       ...data,
       date: data.date ? dayjs(data.date).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')
     });
+    
+    // Сбросить форму после отправки если это новая запись
+    if (!record) {
+      reset({
+        name: '',
+        date: dayjs().format('YYYY-MM-DD'),
+        description: ''
+      });
+    }
+  };
+
+  const handleClose = () => {
+    // Сбросить форму при закрытии модального окна
+    reset({
+      name: '',
+      date: dayjs().format('YYYY-MM-DD'),
+      description: ''
+    });
+    onClose();
   };
 
   return (
     <ModalComponent
       open={open}
-      onClose={onClose}
+      onClose={handleClose} // Используем обертку для onClose
       title={record ? 'Редактировать запись' : 'Добавить новую запись'}
       onSubmit={handleSubmit(handleFormSubmit)}
       loading={loading}

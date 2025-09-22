@@ -1,12 +1,6 @@
 import { useState } from 'react';
-import { useAppDispatch, useAppSelector } from '../hooks/hooks';
-import { 
-  addRecord, 
-  updateRecord, 
-  deleteRecord, 
-  selectAllRecords, 
-  type RecordType 
-} from '../StoreRedux/recordsSlice';
+import { useRecords } from '../hooks/useRecords'; // Импортируем наш хук
+import { type RecordType } from '../StoreRedux/recordsSlice';
 import { ButtonAdd } from '../Button/ButtonAdd';
 import { RecordListView } from '../RecordList/RecordListView';
 import { RecordFormModal, type RecordFormData } from '../RecordList/RecordFormModal';
@@ -14,8 +8,8 @@ import { RecordViewModal } from '../RecordList/RecordViewModal';
 import { Box } from '@mui/material';
 
 export const PageContent: React.FC = () => {
-  const dispatch = useAppDispatch();
-  const records = useAppSelector(selectAllRecords);
+  // Используем хук для работы с записями в localStorage
+  const { records, loading, addRecord, updateRecord, deleteRecord } = useRecords();
   
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<RecordType | null>(null);
@@ -33,12 +27,14 @@ export const PageContent: React.FC = () => {
 
   const handleFormSubmit = (data: RecordFormData) => {
     if (editingRecord) {
-      dispatch(updateRecord({ 
+      // Обновляем существующую запись
+      updateRecord({ 
         ...editingRecord,
         ...data 
-      }));
+      });
     } else {
-      dispatch(addRecord(data));
+      // Создаем новую запись
+      addRecord(data);
     }
     handleCloseForm();
   };
@@ -49,7 +45,7 @@ export const PageContent: React.FC = () => {
   };
 
   const handleDelete = (id: string) => {
-    dispatch(deleteRecord(id));
+    deleteRecord(id);
   };
 
   const handleView = (record: RecordType) => {
@@ -80,6 +76,7 @@ export const PageContent: React.FC = () => {
         onClose={handleCloseForm}
         onSubmit={handleFormSubmit}
         record={editingRecord}
+        loading={loading} // Передаем состояние загрузки
       />
       
       <RecordViewModal
